@@ -1,0 +1,15 @@
+# Guardrails for the orchestrator agent (A2A 1.0, JSON-RPC binding). The agent card stays public.
+version: 1
+name: orchestrator
+protocol: a2a
+rules:
+  - id: service-token
+    jwt:
+      hmac_secret_env: BLUEPRINT_JWT_SECRET
+      algorithms: [HS256]
+      issuers: [agentic-blueprint]
+      audiences: [orchestrator]
+      required_claims: {scope: "orders:submit"}
+  - id: send-limit
+    match: {methods: [SendMessage, SendStreamingMessage]}
+    rate_limit: {requests: 30, per_seconds: 60, key: principal}

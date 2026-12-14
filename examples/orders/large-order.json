@@ -1,0 +1,9 @@
+{
+  "order_id": "SO-1001",
+  "customer_id": "C-100",
+  "currency": "USD",
+  "lines": [
+    {"sku": "SKU-LAPTOP", "quantity": 2, "unit_price": "1200.00"},
+    {"sku": "SKU-DOCK", "quantity": 2, "unit_price": "150.00"}
+  ]
+}

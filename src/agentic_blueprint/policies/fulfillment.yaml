@@ -1,0 +1,15 @@
+# Guardrails for the fulfillment agent (A2A 1.0, JSON-RPC binding). The agent card stays public.
+version: 1
+name: fulfillment
+protocol: a2a
+rules:
+  - id: service-token
+    jwt:
+      hmac_secret_env: BLUEPRINT_JWT_SECRET
+      algorithms: [HS256]
+      issuers: [agentic-blueprint]
+      audiences: [fulfillment]
+      required_claims: {scope: "fulfillment:execute"}
+  - id: send-limit
+    match: {methods: [SendMessage, SendStreamingMessage]}
+    rate_limit: {requests: 240, per_seconds: 60, key: principal}

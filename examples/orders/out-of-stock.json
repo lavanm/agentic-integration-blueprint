@@ -1,0 +1,6 @@
+{
+  "order_id": "SO-1004",
+  "customer_id": "C-100",
+  "currency": "USD",
+  "lines": [{"sku": "SKU-MONITOR", "quantity": 50, "unit_price": "300.00"}]
+}

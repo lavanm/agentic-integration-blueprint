@@ -1,0 +1,6 @@
+{
+  "order_id": "SO-1003",
+  "customer_id": "C-300",
+  "currency": "USD",
+  "lines": [{"sku": "SKU-LAPTOP", "quantity": 3, "unit_price": "1200.00"}]
+}

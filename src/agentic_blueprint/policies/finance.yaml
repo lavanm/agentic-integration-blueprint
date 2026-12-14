@@ -1,0 +1,15 @@
+# Guardrails for the finance agent (A2A 1.0, JSON-RPC binding). The agent card stays public.
+version: 1
+name: finance
+protocol: a2a
+rules:
+  - id: service-token
+    jwt:
+      hmac_secret_env: BLUEPRINT_JWT_SECRET
+      algorithms: [HS256]
+      issuers: [agentic-blueprint]
+      audiences: [finance]
+      required_claims: {scope: "finance:approve"}
+  - id: send-limit
+    match: {methods: [SendMessage, SendStreamingMessage]}
+    rate_limit: {requests: 120, per_seconds: 60, key: principal}

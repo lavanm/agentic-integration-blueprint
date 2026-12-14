@@ -1,0 +1,6 @@
+{
+  "order_id": "SO-1002",
+  "customer_id": "C-200",
+  "currency": "USD",
+  "lines": [{"sku": "SKU-DOCK", "quantity": 1, "unit_price": "150.00"}]
+}

@@ -1,0 +1,15 @@
+# Guardrails for the CRM system of record (MCP). Only the finance agent holds crm:read.
+version: 1
+name: crm
+protocol: mcp
+rules:
+  - id: service-token
+    description: Callers must present a token issued for the CRM with crm:read.
+    jwt:
+      hmac_secret_env: BLUEPRINT_JWT_SECRET
+      algorithms: [HS256]
+      issuers: [agentic-blueprint]
+      audiences: [crm]
+      required_claims: {scope: "crm:read"}
+  - id: per-caller-limit
+    rate_limit: {requests: 600, per_seconds: 60, key: principal}

@@ -1,0 +1,72 @@
+# Full stack on one machine: docker compose up --build
+# Then: docker compose exec orchestrator blueprint submit /app/examples/orders/large-order.json
+x-service: &service
+  build: .
+  image: agentic-integration-blueprint:local
+  restart: unless-stopped
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  tmpfs: [/tmp]
+  environment: &env
+    BLUEPRINT_JWT_SECRET: ${BLUEPRINT_JWT_SECRET:?set BLUEPRINT_JWT_SECRET in .env (see .env.example)}
+    BLUEPRINT_REDIS_URL: redis://redis:6379/0
+    BLUEPRINT_CRM_URL: http://crm:8000/mcp
+    BLUEPRINT_INVENTORY_URL: http://inventory:8000/mcp
+    BLUEPRINT_ERP_URL: http://erp:8000/mcp
+    BLUEPRINT_FINANCE_URL: http://finance:8000
+    BLUEPRINT_FULFILLMENT_URL: http://fulfillment:8000
+    BLUEPRINT_ORCHESTRATOR_URL: http://localhost:8000
+    BLUEPRINT_LLM_BASE_URL: ${BLUEPRINT_LLM_BASE_URL:-}
+    BLUEPRINT_LLM_API_KEY: ${BLUEPRINT_LLM_API_KEY:-}
+    BLUEPRINT_LLM_MODEL: ${BLUEPRINT_LLM_MODEL:-gpt-4o-mini}
+  depends_on:
+    redis: {condition: service_healthy}
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 10}
+
+  crm:
+    <<: *service
+    command: ["serve", "crm"]
+    environment: {<<: *env, BLUEPRINT_DB_PATH: /data/crm.db}
+    volumes: [crm-data:/data]
+
+  inventory:
+    <<: *service
+    command: ["serve", "inventory"]
+    environment: {<<: *env, BLUEPRINT_DB_PATH: /data/inventory.db}
+    volumes: [inventory-data:/data]
+
+  erp:
+    <<: *service
+    command: ["serve", "erp"]
+    environment: {<<: *env, BLUEPRINT_DB_PATH: /data/erp.db}
+    volumes: [erp-data:/data]
+
+  finance:
+    <<: *service
+    command: ["serve", "finance"]
+    depends_on: {crm: {condition: service_healthy}}
+
+  fulfillment:
+    <<: *service
+    command: ["serve", "fulfillment"]
+    depends_on: {inventory: {condition: service_healthy}}
+
+  orchestrator:
+    <<: *service
+    command: ["serve", "orchestrator"]
+    ports: ["8080:8000"]
+    depends_on:
+      finance: {condition: service_healthy}
+      fulfillment: {condition: service_healthy}
+      erp: {condition: service_healthy}
+
+volumes:
+  crm-data:
+  inventory-data:
+  erp-data:

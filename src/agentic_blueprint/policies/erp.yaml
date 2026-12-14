@@ -1,0 +1,23 @@
+# Guardrails for the ERP system of record (MCP).
+version: 1
+name: erp
+protocol: mcp
+rules:
+  - id: service-token
+    jwt:
+      hmac_secret_env: BLUEPRINT_JWT_SECRET
+      algorithms: [HS256]
+      issuers: [agentic-blueprint]
+      audiences: [erp]
+  - id: write-scope
+    description: Booking, cancelling, and invoicing need erp:write (order orchestrator only).
+    match: {tools: [create_sales_order, cancel_sales_order, create_invoice]}
+    jwt:
+      hmac_secret_env: BLUEPRINT_JWT_SECRET
+      algorithms: [HS256]
+      issuers: [agentic-blueprint]
+      audiences: [erp]
+      required_claims: {scope: "erp:write"}
+  - id: booking-limit
+    match: {tools: [create_sales_order]}
+    rate_limit: {requests: 60, per_seconds: 60, key: principal}

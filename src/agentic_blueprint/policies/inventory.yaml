@@ -1,0 +1,23 @@
+# Guardrails for the Inventory system of record (MCP).
+version: 1
+name: inventory
+protocol: mcp
+rules:
+  - id: service-token
+    jwt:
+      hmac_secret_env: BLUEPRINT_JWT_SECRET
+      algorithms: [HS256]
+      issuers: [agentic-blueprint]
+      audiences: [inventory]
+  - id: write-scope
+    description: Reserving and releasing stock needs inventory:write (fulfillment agent only).
+    match: {tools: [reserve_stock, release_reservation]}
+    jwt:
+      hmac_secret_env: BLUEPRINT_JWT_SECRET
+      algorithms: [HS256]
+      issuers: [agentic-blueprint]
+      audiences: [inventory]
+      required_claims: {scope: "inventory:write"}
+  - id: reserve-limit
+    match: {tools: [reserve_stock]}
+    rate_limit: {requests: 120, per_seconds: 60, key: principal}

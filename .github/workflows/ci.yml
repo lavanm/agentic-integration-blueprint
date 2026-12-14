@@ -24,7 +24,7 @@ jobs:
     env:
       OTEL_INSTRUMENTATION_A2A_SDK_ENABLED: "false"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
@@ -46,7 +46,7 @@ jobs:
     name: Docker Compose end-to-end
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Start the full stack
         run: |
           echo "BLUEPRINT_JWT_SECRET=$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')" > .env
@@ -74,7 +74,7 @@ jobs:
     name: Kubernetes manifests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Render with kustomize and validate against Kubernetes schemas
         run: |
           kubectl kustomize deploy/k8s/base > /tmp/rendered.yaml

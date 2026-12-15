@@ -25,7 +25,7 @@ classifiers = [
 dependencies = [
   "a2a-sdk[http-server]>=1.4,<2",
   "mcp>=2.3,<3",
-  "gateway-guardrails[proxy,redis] @ git+https://github.com/lavanm/agent-guardrails@8a780162ea46b742b53baf2076bc1ac75e293941",
+  "gateway-guardrails[proxy,redis] @ git+https://github.com/lavanm/agent-guardrails@1d8fb56510262547e853ebc9b25346a699410b7e",
   "httpx>=0.27",
   "pydantic>=2.6,<3",
   "PyJWT>=2.8,<3",
